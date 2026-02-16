@@ -21,4 +21,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "tracnghiem"
 include(":app")
- 
+include(":core")
+include(":data")
+include(":domain")
