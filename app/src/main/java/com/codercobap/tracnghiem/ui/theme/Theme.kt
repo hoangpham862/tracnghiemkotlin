@@ -12,32 +12,34 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
-    primary = Purple80,
-    secondary = PurpleGrey80,
-    tertiary = Pink80
+    primary = BrandColors.ForestGreenLight,
+    secondary = BrandColors.MintGreen,
+    background = DarkColors.Background,
+    surface = DarkColors.Surface,
+    onPrimary = Color.White,
+    onSecondary = DarkColors.TextPrimary,
+    onBackground = DarkColors.TextPrimary,
+    onSurface = DarkColors.TextPrimary,
+    outline = DarkColors.TextSecondary
 )
 
 private val LightColorScheme = lightColorScheme(
-    primary = Purple40,
-    secondary = PurpleGrey40,
-    tertiary = Pink40
-
-    /* Other default colors to override
-    background = Color(0xFFFFFBFE),
-    surface = Color(0xFFFFFBFE),
+    primary = BrandColors.ForestGreen,
+    secondary = BrandColors.MintGreen,
+    background = LightColors.Background,
+    surface = LightColors.Surface,
     onPrimary = Color.White,
-    onSecondary = Color.White,
-    onTertiary = Color.White,
-    onBackground = Color(0xFF1C1B1F),
-    onSurface = Color(0xFF1C1B1F),
-    */
+    onSecondary = LightColors.TextPrimary,
+    onBackground = LightColors.TextPrimary,
+    onSurface = LightColors.TextPrimary,
+    outline = LightColors.TextSecondary
 )
 
 @Composable
 fun TracnghiemTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = true,
+    dynamicColor: Boolean = false, // Vô hiệu hóa dynamic để ưu tiên bộ font & mint
     content: @Composable () -> Unit
 ) {
     val colorScheme = when {
@@ -50,9 +52,40 @@ fun TracnghiemTheme(
         else -> LightColorScheme
     }
 
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+    val customColors = if (darkTheme) {
+        CustomColors(
+            activeGlow = DarkColors.ActiveGlow,
+            success = SemanticColors.Success,
+            error = SemanticColors.Error,
+            warning = SemanticColors.Warning,
+            pending = SemanticColors.Pending,
+            divider = DarkColors.TextSecondary.copy(alpha = 0.2f)
+        )
+    } else {
+        CustomColors(
+            activeGlow = BrandColors.MintGreen,
+            success = SemanticColors.Success,
+            error = SemanticColors.Error,
+            warning = SemanticColors.Warning,
+            pending = SemanticColors.Pending,
+            divider = LightColors.Divider
+        )
+    }
+
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalCustomColors provides customColors
+    ) {
+        MaterialTheme(
+            colorScheme = colorScheme,
+            typography = Typography,
+            content = content
+        )
+    }
+}
+
+// Extension property để dễ dàng truy cập custom colors
+object AppTheme {
+    val colors: CustomColors
+        @Composable
+        get() = LocalCustomColors.current
 }

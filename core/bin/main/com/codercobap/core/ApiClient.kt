@@ -27,7 +27,9 @@ import kotlin.coroutines.resumeWithException
 //
 sealed class ApiResult<out T> {
     data class APISuccess<out T>(val data: T) : ApiResult<T>()
-    data class APIError(val exception: java.lang.Exception) : ApiResult<Nothing>()
+    data class APIError(val code: Int, val message: String, val errorBody: String? = null) :
+        ApiResult<Nothing>()
+
     data class APIException(val throwable: Throwable) : ApiResult<Nothing>()
 }
 
@@ -57,7 +59,12 @@ abstract class ApiClientCore {
     @PublishedApi
     internal var baseUrl: String = ""
     var allowedSHAFingerprints = mutableListOf<String>()
-    abstract fun <T> validate(response: Response): T?
+    abstract fun <T> validate(
+        responseBody: String,
+        statusCode: Int,
+        type: java.lang.reflect.Type
+    ): T?
+
     private val defaultHeaderMap = mutableMapOf<String, String>()
     private val defaultInterceptor = mutableListOf<Interceptor>()
     private val serviceApiMap = mapOf<String, String>(
@@ -138,10 +145,27 @@ abstract class ApiClientCore {
 
             if (response.isSuccessful) {
                 val responseBody = response.body?.string() ?: ""
-                val data: T = Gson().fromJson(responseBody, T::class.java)
-                return ApiResult.APISuccess(data)
+                try {
+                    val type = object : com.google.gson.reflect.TypeToken<T>() {}.type
+                    val data: T? = validate<T>(responseBody, response.code, type)
+                    if (data != null) {
+                        ApiResult.APISuccess<T>(data)
+                    } else {
+                        ApiResult.APIError(response.code, "Empty Data", responseBody)
+                    }
+                } catch (e: ApiException) {
+                    ApiResult.APIException(
+                        e
+                    )
+
+                }
             } else {
-                ApiResult.APIError(Exception("HTTP Error: ${response.code}"))
+                val errorBody = response.body?.string()
+                ApiResult.APIError(
+                    code = response.code,
+                    message = "HTTP Error: ${response.code}",
+                    errorBody = errorBody
+                )
             }
         } catch (e: IOException) {
             ApiResult.APIException(e)
@@ -159,10 +183,16 @@ abstract class ApiClientCore {
 
     }
 
-    abstract fun updateParamsForAuth(
+    @PublishedApi
+    internal fun updateParamsForAuth(
         authNames: List<String>,
         headerParams: MutableMap<String, String?>
-    )
+    ) {
+        for (authName in authNames) {
+            val auth: Authentication? = authentication[authName]
+            auth?.applyToParams(headerParams)
+        }
+    }
 
     @PublishedApi
     internal fun getOkHttpClient(
@@ -211,7 +241,7 @@ abstract class ApiClientCore {
     //
 
 
-    // update param
+//     update param
 //    private fun updateParamsForAuth(
 //        authNames: List<String>,
 //        headerParams: MutableMap<String, String?>
