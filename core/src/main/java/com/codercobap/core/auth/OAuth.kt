@@ -1,9 +1,10 @@
 package com.codercobap.core.auth
 
-class OAuth: Authentication() {
+class OAuth : Authentication() {
     var accessToken: String? = null
+
     override fun applyToParams(headerParams: MutableMap<String, String?>) {
-        if(accessToken != null){
+        if (accessToken != null) {
             headerParams["Authorization"] = "Bearer $accessToken"
         }
 

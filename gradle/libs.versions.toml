@@ -14,6 +14,9 @@ ksp = "2.3.4"
 okhttp = "4.12.0"
 retrofit = "2.9.0"
 javaxInject = "1"
+coroutines = "1.10.2"
+gson = "2.10.1"
+
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -35,6 +38,9 @@ hilt-compiler = { group = "com.google.dagger", name = "hilt-android-compiler", v
 okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
 retrofit = { group = "com.squareup.retrofit2", name = "retrofit", version.ref = "retrofit" }
 javax-inject = { group = "javax.inject", name = "javax.inject", version.ref = "javaxInject" }
+coroutines = { group = "org.jetbrains.kotlinx", name = "kotlinx-coroutines-core", version.ref = "coroutines" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

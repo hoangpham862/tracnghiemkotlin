@@ -15,5 +15,7 @@ kotlin {
 dependencies {
     implementation(libs.okhttp)
     implementation(libs.retrofit)
+    implementation(libs.coroutines)
+    implementation(libs.gson)
     implementation(libs.javax.inject)
 }
