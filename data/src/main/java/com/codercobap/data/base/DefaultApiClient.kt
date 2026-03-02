@@ -3,8 +3,8 @@ package com.codercobap.data.base
 import com.codercobap.core.ApiClient
 import com.codercobap.core.ApiException
 import com.codercobap.core.ApiResponse
-import org.jetbrains.kotlin.com.google.gson.Gson
-import org.jetbrains.kotlin.com.google.gson.reflect.TypeToken
+import com.google.gson.Gson
+import com.google.gson.reflect.TypeToken
 
 class DefaultApiClient(
     baseUrl: String,

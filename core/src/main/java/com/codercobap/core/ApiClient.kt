@@ -216,6 +216,7 @@ abstract class ApiClientCore {
         }
     }
 
+    @JvmName("updateBaseUrl")
     fun setBaseUrl(baseUrl: String) {
         this.baseUrl = baseUrl
     }
